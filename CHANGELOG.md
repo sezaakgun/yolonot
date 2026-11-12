@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Automated macOS desktop sign-off (`scripts/signoff`, `scripts/desktop-signoff.mjs`, `scripts/ax-desktop.swift`).** Automates `manual/cursor-ide` and `manual/codex-desktop` over Chrome DevTools Protocol and `manual/claude-desktop` over native macOS Accessibility while preserving `--manual` guided fallback (`--no-fallback` for strict automated CI/local runs).
+
 ### Changed
 - **`balanced` (the default profile) maps `moderate` to `allow`.** Commands the judge already allows, such as an ordinary `git push` or `docker build`, no longer prompt. A judge `ask` still asks, and `high`/`critical` are unchanged. This applies on upgrade to everyone without an explicit profile, and to custom profiles with a missing `moderate` cell. Trade-off: if the judge wrongly returns `allow`/`moderate`, no second gate catches it, and the escalation model is no longer consulted for that verdict. An escalation `allow`/`moderate` can now also rescue an ask. On Codex, Cursor and Crush, judge-allowed moderate commands are now approved instead of deferred to the host. Restore the old behavior with `yolonot profile <harness> moderate ask`.
 - **Narrower default ask hints.** Local `git rebase`, `commit --amend`, `pull --rebase`, `stash`/`pop`, `git init`, `chmod +x` inside the workspace, `docker run` without host access, and opening localhost URLs no longer ask by default. Force pushes, changing git remotes, other `chmod` calls, containers with host access, and opening external URLs or GUI apps do.
 
 ### Fixed
 - **Judge asks on hosts without a prompt are logged as `passthrough`.** Codex, Cursor and similar adapters already deferred these to the host; `log`, `stats` and `check` now say so for every tier.
+- **Upgrade skill refresh (`yolonot upgrade`).** Refreshes installed harness `SKILL.md` files via the newly upgraded binary after self-upgrade.
+- **Safe `yolonot suggest` rule writes.** Resolves `projectRoot(cwd)` across subdirectories/worktrees, rejects symlinked `.yolonot` targets, writes atomically, and emits a single `# Suggested by yolonot (...)` header cleanly separated by a newline.
+- **Per-harness capability scoping in `doctor` & `audit`.** Scopes `prepareHarnessCapabilities` per iteration inside `healthChecks` and `policyRiskChecks` rather than deferring until function return.
 
 ## [1.1.0] — 2026-11-11
 
