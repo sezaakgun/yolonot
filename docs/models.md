@@ -210,21 +210,20 @@ unresolved policy and host permissions still apply.
 
 ### How rescue interacts with your active profile
 
-Under the default `balanced` profile (`safe=allow`, `low=allow`, `moderate=ask`),
-only `safe` and `low` resolve to `allow`:
+Under the default `balanced` profile, `safe`, `low` and `moderate` resolve to
+`allow`:
 
 ```
 primary:    ask   / moderate   ("DELETE request can modify state")
 escalation: allow / moderate   ("localhost only, bounded, reversible")
-outcome:    kept on balanced (moderate maps to ask) — rescued on fast (moderate maps to allow)
+outcome:    rescued on balanced (moderate maps to allow) — kept when moderate is mapped to ask
 ```
 
-Under `balanced`, an `allow/moderate` second opinion still maps to `ask` in the
-risk map, so rescuing requires the bigger model to downgrade the tier into
-`safe` or `low` (for example, `allow/low` — "dead port, nothing listening —
-effectively a no-op probe"). Under `fast` (or when `moderate` is explicitly
-mapped to `allow` or `force_allow`), `moderate` is an adoptable allow tier, so
-`allow/moderate` rescues the primary `ask`. Under `paranoid` (where even `safe`
+Under `balanced` and `fast`, `moderate` is an adoptable allow tier, so
+`allow/moderate` rescues the primary `ask`. When `moderate` is mapped to `ask`
+(a custom cell or profile), rescuing requires the bigger model to downgrade the
+tier into `safe` or `low` (for example, `allow/low` — "dead port, nothing
+listening — effectively a no-op probe"). Under `paranoid` (where even `safe`
 maps to `ask`), no tier resolves to `allow` unless overridden, so escalation is
 skipped. `critical` is never adoptable.
 

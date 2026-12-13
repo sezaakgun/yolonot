@@ -5,6 +5,15 @@ All notable changes to yolonot are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **`balanced` (the default profile) maps `moderate` to `allow`.** Commands the judge already allows, such as an ordinary `git push` or `docker build`, no longer prompt. A judge `ask` still asks, and `high`/`critical` are unchanged. This applies on upgrade to everyone without an explicit profile, and to custom profiles with a missing `moderate` cell. Trade-off: if the judge wrongly returns `allow`/`moderate`, no second gate catches it, and the escalation model is no longer consulted for that verdict. An escalation `allow`/`moderate` can now also rescue an ask. On Codex, Cursor and Crush, judge-allowed moderate commands are now approved instead of deferred to the host. Restore the old behavior with `yolonot profile <harness> moderate ask`.
+- **Narrower default ask hints.** Local `git rebase`, `commit --amend`, `pull --rebase`, `stash`/`pop`, `git init`, `chmod +x` inside the workspace, `docker run` without host access, and opening localhost URLs no longer ask by default. Force pushes, changing git remotes, other `chmod` calls, containers with host access, and opening external URLs or GUI apps do.
+
+### Fixed
+- **Judge asks on hosts without a prompt are logged as `passthrough`.** Codex, Cursor and similar adapters already deferred these to the host; `log`, `stats` and `check` now say so for every tier.
+
 ## [1.0.0] — 2026-11-02
 
 ### 1.0.0 — the config contract

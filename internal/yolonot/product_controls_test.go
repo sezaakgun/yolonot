@@ -113,7 +113,7 @@ func TestProductNativeAskPreservesExistingHardDenyFloor(t *testing.T) {
 			t.Fatalf("native asks relaxed %s raw defaults: %v", name, raw)
 		}
 		got := TranslateProfile(GetBuiltinProfile("balanced").Map, h)
-		if got[RiskModerate] != ActionAsk || got[RiskHigh] != ActionDeny || got[RiskCritical] != ActionDeny {
+		if got[RiskModerate] != ActionAllow || got[RiskHigh] != ActionDeny || got[RiskCritical] != ActionDeny {
 			t.Fatalf("native asks relaxed %s hard-deny floor: %v", name, got)
 		}
 	}

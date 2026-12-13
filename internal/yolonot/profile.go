@@ -32,9 +32,9 @@ type RiskProfile struct {
 //
 //	prod-breaking / irreversible tiers.
 //
-// balanced: today's status-quo for ask-capable harnesses (Claude/Gemini).
+// balanced: trusts the judge through moderate (its own asks still surface).
 //
-//	Asks on moderate+, denies on critical.
+//	Asks on high and critical.
 //
 // strict: fewer auto-allows, hard-deny on high. For shared/staging work.
 // paranoid: ask on everything, deny moderate+. CI-style lockdown.
@@ -53,12 +53,12 @@ var builtinProfiles = []RiskProfile{
 	},
 	{
 		Name:        "balanced",
-		Description: "Default. Auto-allow safe/low; ask on moderate+. Matches the pre-profile shipped behavior of ask-capable harnesses (Claude/Gemini); other harnesses still hard-deny high+critical via translation.",
+		Description: "Default. Auto-allow through moderate unless the judge asks; ask on high+critical. Harnesses without a real ask, or with a hard-deny floor, deny high+critical via translation.",
 		Builtin:     true,
 		Map: map[string]string{
 			RiskSafe:     ActionAllow,
 			RiskLow:      ActionAllow,
-			RiskModerate: ActionAsk,
+			RiskModerate: ActionAllow,
 			RiskHigh:     ActionAsk,
 			RiskCritical: ActionAsk,
 		},
@@ -90,8 +90,6 @@ var builtinProfiles = []RiskProfile{
 }
 
 // DefaultProfileName is the profile used when Config.Profile is empty.
-// Matches the pre-profile shipped behavior so existing configs don't
-// silently shift policy on upgrade.
 const DefaultProfileName = "balanced"
 
 // BuiltinProfiles returns shipped profiles in display order (safest →

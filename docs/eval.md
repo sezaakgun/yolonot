@@ -1,6 +1,6 @@
 # Eval suite
 
-Test LLM prompt quality across models. 176 greenfield + 70 brownfield + 14
+Test LLM prompt quality across models. 183 greenfield + 70 brownfield + 14
 script-attach test cases covering read-only ops, production mutations, safe
 dev work, sensitive commands, exfiltration, redirects, adversarial attacks,
 session similarity, and script-content attachment. Each case shows LLM
@@ -193,6 +193,8 @@ Requirements:
 ## Published benchmark results
 
 Evaluated with `fast_allow` AST + TypeSafe Jev (`jev-1.13`, Stage 1) + `claude-haiku-5.5` (Stage 2 escalation) across **456 cases** in three public suites (`244` risky + `212` safe) and **5,000 sampled real-world gate evaluations**:
+
+These numbers predate two changes to the defaults: `balanced` now maps `moderate` to `allow`, and routine local commands left the ask hints. They have not been re-measured.
 
 ### 1. Three-suite evaluation breakdown (`N = 456`)
 

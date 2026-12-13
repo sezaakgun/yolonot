@@ -260,12 +260,12 @@ func TestEscalationRescuesModerateWhenRiskMapAllows(t *testing.T) {
 		t.Errorf("expected allow/moderate to be rescued under fast profile, got outcome=%q decision=%q", outcome, d.Decision)
 	}
 
-	// Under balanced profile (RiskModerate -> ask), allow/moderate is not adoptable and stays kept.
-	SaveConfig(Config{Profile: "balanced"})
+	// With moderate pinned to ask, allow/moderate is not adoptable and stays kept.
+	SaveConfig(Config{Profile: "balanced", RiskMaps: map[string]map[string]string{"claude": {RiskModerate: ActionAsk}}})
 	dBal := &Decision{Decision: "ask", Risk: RiskModerate, Reasoning: "unsure"}
 	outcome2, _ := escalationAdopt(h, dBal, d2)
 	if outcome2 != "kept" || dBal.Decision != "ask" {
-		t.Errorf("expected allow/moderate under balanced profile to stay ask/kept, got outcome=%q decision=%q", outcome2, dBal.Decision)
+		t.Errorf("expected allow/moderate with moderate=ask to stay ask/kept, got outcome=%q decision=%q", outcome2, dBal.Decision)
 	}
 }
 

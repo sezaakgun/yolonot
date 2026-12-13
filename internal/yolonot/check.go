@@ -238,15 +238,16 @@ func cmdCheckIn(command, cwd string) {
 	// Risk map + unresolved policy — same resolution as the hook.
 	final, passthrough := applyRiskMap(ActiveHarness(), adopted.Decision, adopted.Risk)
 	layer := adopted.Layer
-	if passthrough {
-		fmt.Printf("  → Result: PASS-THROUGH (layer: %s, risk map defers to host permissions)\n", layer)
-		return
-	}
-	if final == "ask" && adopted.Dec != nil {
+	if !passthrough && final == "ask" && adopted.Dec != nil {
 		if degrade, reason := escalationUnresolvedDeny(checkCfg, adopted.Esc, adopted.Dec); degrade {
 			fmt.Printf("  → Result: DENY (layer: %s, %s)\n", layer, sanitizeBanner(reason))
 			return
 		}
+	}
+	final, passthrough = deferUnsurfacedAsk(ActiveHarness(), final, passthrough)
+	if passthrough {
+		fmt.Printf("  → Result: PASS-THROUGH (layer: %s, risk map defers to host permissions)\n", layer)
+		return
 	}
 	if final != adopted.Decision {
 		fmt.Printf("  → Result: %s (layer: %s, %s → %s via %s risk map)\n",

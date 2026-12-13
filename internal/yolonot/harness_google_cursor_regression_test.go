@@ -34,7 +34,7 @@ func TestCursorNativeAskOptInPreservesDefaultPassthrough(t *testing.T) {
 			if wire.Permission != ActionAsk || !strings.Contains(wire.UserMessage, "review required") {
 				t.Fatalf("native ask not emitted: %+v", wire)
 			}
-			if h.RiskMap()[RiskModerate] != ActionAsk || TranslateProfile(GetBuiltinProfile("balanced").Map, h)[RiskModerate] != ActionAsk || TranslateProfile(GetBuiltinProfile("balanced").Map, h)[RiskHigh] != ActionDeny {
+			if h.RiskMap()[RiskModerate] != ActionAsk || TranslateProfile(GetBuiltinProfile("strict").Map, h)[RiskModerate] != ActionAsk || TranslateProfile(GetBuiltinProfile("balanced").Map, h)[RiskHigh] != ActionDeny {
 				t.Fatal("native ask capability not reflected in risk/profile mapping")
 			}
 		})

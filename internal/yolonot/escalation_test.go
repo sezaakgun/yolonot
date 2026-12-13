@@ -88,6 +88,7 @@ func TestMaybeEscalateAdoptionMatrix(t *testing.T) {
 	_, cleanup := withFakeHome(t)
 	defer cleanup()
 	isolateEscalationEnv(t)
+	t.Setenv("YOLONOT_CLAUDE_RISK_MODERATE", ActionAsk) // covers the moderate=ask policy cell
 	cfg := escalationTestConfig(t, "http://localhost:1/v1", "http://localhost:2/v1", nil)
 	h := claudeHarness(t)
 
@@ -109,7 +110,7 @@ func TestMaybeEscalateAdoptionMatrix(t *testing.T) {
 		{"transport_error", Decision{Decision: "ask", Risk: RiskModerate}, "", errors.New("connection refused"), "error", RiskModerate, "ask", false},
 		{"timeout_error", Decision{Decision: "ask", Risk: RiskModerate}, "", errors.New("context deadline exceeded"), "error", RiskModerate, "ask", false},
 		{"parse_error", Decision{Decision: "ask", Risk: RiskModerate}, "not json at all", nil, "error", RiskModerate, "ask", false},
-		// (allow, moderate) resolves to ask on claude/balanced — must also escalate.
+		// (allow, moderate) resolves to ask under moderate=ask — must also escalate.
 		{"tightened_allow_moderate", Decision{Decision: "allow", Risk: RiskModerate}, riskJSON("allow", "safe"), nil, "rescued", RiskSafe, "allow", true},
 	}
 

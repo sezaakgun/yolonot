@@ -4,13 +4,16 @@ Every LLM decision carries a risk tier — `safe`, `low`, `moderate`, `high`, `c
 
 ## Defaults
 
+Under the default `balanced` profile:
+
 | Tier | Ask-full (`claude`, `antigravity`, `qwen`, `copilot`, `zcode`, `devin`, `muse`, `pi`, `openclaw`, `mirror`, `amp`) | Ask+Deny (`opencode` V2, `kilo`, `grok`, `hermes`, `deepseek`) | Allow+Deny (`codex`, `cursor` default, `crush`, `goose`, `openhands`, `kimi`, `kiro`, `cline`) | OpenCode V1 |
 |---|---|---|---|---|
 | safe / low | allow | allow | allow | allow |
-| moderate | ask | ask | passthrough | allow |
+| moderate | allow | allow | allow | allow |
 | high | ask | deny | deny | deny |
 | critical | ask | deny | deny | deny |
 
+- An `allow` cell keeps a judge's `ask`. Hosts that cannot show one (Allow+Deny column) get `passthrough` instead.
 - `passthrough` means yolonot emits no decision and lets the host's own permission engine handle the command.
 - On ask-capable harnesses (Claude, Antigravity), the LLM layer never denies by default — `deny` stays rule-origin only.
 - OpenCode V2 supports native asks. Cursor native ask is opt-in; otherwise
@@ -23,7 +26,7 @@ Most users should pick a [risk profile](risk-profiles.md) instead of editing tie
 
 ```bash
 yolonot profile use fast        # allow cells through moderate; deny high/critical
-yolonot profile use balanced    # ask on moderate+, translated per harness
+yolonot profile use balanced    # allow through moderate; ask on high/critical, translated per harness
 yolonot profile use strict      # ask earlier, hard-deny on high+
 yolonot profile use paranoid    # ask on safe; deny moderate+
 ```
