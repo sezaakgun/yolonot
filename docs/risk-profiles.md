@@ -7,13 +7,27 @@ A **profile** is a named bundle of tier→action decisions. Pick one with `yolon
 | Profile | safe | low | moderate | high | critical | Use when |
 |---------|------|-----|----------|------|----------|----------|
 | `fast` | allow | allow | allow | **deny** | **deny** | Tier decisions are allow or deny. Host permissions and model-failure behavior still apply. See caveats below. |
-| `balanced` | allow | allow | ask | ask | ask | Default. Auto-allow safe/low, ask on anything riskier. Matches the shipped Claude / Antigravity maps; rules (`deny-cmd`) are what hard-block `critical`. |
+| `balanced` | allow | allow | allow | ask | ask | Default. Auto-allow through moderate unless the judge asks; ask on high/critical. Rules (`deny-cmd`) are what hard-block `critical`. |
 | `strict` | allow | ask | ask | deny | deny | Cautious. Ask earlier; never auto-allow on `low`; hard-deny on high. |
 | `paranoid` | ask | ask | deny | deny | deny | Lockdown. Ask even on read-only commands; deny anything past local writes. |
 
 Profiles translate model risk tiers. Earlier rule, session, parser or exec
 allows can decide before a model runs; `paranoid` does not force every tool
 call to show a prompt. An allow cell also preserves a model's ask.
+
+### `balanced` and moderate commands
+
+`balanced` lets a command through when the judge returns `allow` at `moderate`
+(for example an ordinary `git push` or `docker build`). A judge `ask` still
+asks. If the judge wrongly returns `allow`/`moderate`, nothing else stops the
+command, so pin sensitive commands with `ask-cmd` or `deny-cmd` rules. To ask on
+every moderate command:
+
+```bash
+yolonot profile claude moderate ask                                # one harness
+yolonot profile create cautious --base=balanced --moderate=ask     # or a profile
+yolonot profile use cautious
+```
 
 ### `fast` profile caveats — read before enabling
 
@@ -43,7 +57,7 @@ runtime capabilities; host-deferred behavior is not a guaranteed human prompt:
   deny. V1 maps lower-tier asks to allow/host permission handling.
 - **Cursor native-ask opt-in** — lower-tier asks stay ask; high/critical stay deny.
 
-This keeps each harness's safety floor identical to its shipped defaults while letting you swap policy with one command.
+This keeps each harness's high/critical floor identical to its shipped defaults while letting you swap policy with one command.
 
 ## Commands
 

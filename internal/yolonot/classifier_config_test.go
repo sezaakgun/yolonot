@@ -461,11 +461,20 @@ func TestPromptConfigEmptySliceDisablesDefaultsRoundTrip(t *testing.T) {
 	}
 }
 
-func TestNoBuiltinGitPushRestrictions(t *testing.T) {
+// Only force pushes may be restricted by default; an ordinary push is routine.
+func TestBuiltinGitPushRestrictionIsForceOnly(t *testing.T) {
+	forceAsks := false
 	for _, s := range append([]string{SystemPrompt}, builtinClassifierAskHints...) {
+		if strings.Contains(s, "git push --force") && strings.Contains(s, "An ordinary push to a configured remote") {
+			forceAsks = true
+			s = strings.ReplaceAll(s, "git push --force", "")
+		}
 		lower := strings.ToLower(s)
 		if strings.Contains(lower, "git push") || strings.Contains(lower, "force-push") {
 			t.Errorf("unexpected built-in git push restriction in %q", s)
 		}
+	}
+	if !forceAsks {
+		t.Error("force push must ask by default: balanced allows moderate, so the hint is the only guard")
 	}
 }

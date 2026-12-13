@@ -244,6 +244,16 @@ func applyRiskMap(h Harness, origDecision, risk string) (final string, passthrou
 	return origDecision, false
 }
 
+// deferUnsurfacedAsk turns a final ask into a passthrough on harnesses that
+// cannot prompt and leave such commands to the host, so logs and paired hooks
+// record what actually happens.
+func deferUnsurfacedAsk(h Harness, final string, passthrough bool) (string, bool) {
+	if final == ActionAsk && h != nil && !harnessSupportsAsk(h) && h.RiskMap()[RiskModerate] == ActionPassthrough {
+		return "", true
+	}
+	return final, passthrough
+}
+
 func buildHookResponse(decision, layer, reason, command string) HookResponse {
 	layer = sanitizeBanner(layer)
 	reason = sanitizeBanner(reason)
@@ -883,6 +893,7 @@ func runHookInput(raw []byte) {
 			unresolvedReason = reason
 		}
 	}
+	finalDecision, passthrough = deferUnsurfacedAsk(ActiveHarness(), finalDecision, passthrough)
 
 	// Cache the decision if it involved a script file, keyed to the exact
 	// snapshot the LLM just judged. Skipped when the escalation call failed
@@ -992,6 +1003,7 @@ func hookMemoryLookup(ctx context.Context, command, cwd, sessionID, projSessionI
 	// paths apply the same policy. Older cache entries without a Risk
 	// tier fall through with their original decision (no map applied).
 	finalDecision, passthrough := applyRiskMap(ActiveHarness(), cached.Decision, cached.Risk)
+	finalDecision, passthrough = deferUnsurfacedAsk(ActiveHarness(), finalDecision, passthrough)
 	loggedDecision := finalDecision
 	if passthrough {
 		loggedDecision = ActionPassthrough

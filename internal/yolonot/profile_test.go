@@ -48,8 +48,8 @@ func TestBuiltinProfilesAllPresent(t *testing.T) {
 func TestTranslateProfile_ClaudePreservesAsk(t *testing.T) {
 	p := GetBuiltinProfile("balanced")
 	out := TranslateProfile(p.Map, newClaudeHarness())
-	if out[RiskModerate] != ActionAsk {
-		t.Errorf("claude balanced moderate = %q, want ask", out[RiskModerate])
+	if out[RiskModerate] != ActionAllow {
+		t.Errorf("claude balanced moderate = %q, want allow", out[RiskModerate])
 	}
 	if out[RiskHigh] != ActionAsk {
 		t.Errorf("claude balanced high = %q, want ask", out[RiskHigh])
@@ -57,13 +57,13 @@ func TestTranslateProfile_ClaudePreservesAsk(t *testing.T) {
 }
 
 func TestTranslateProfile_CodexAskCollapse(t *testing.T) {
-	p := GetBuiltinProfile("balanced")
+	p := GetBuiltinProfile("strict")
 	out := TranslateProfile(p.Map, newCodexHarness())
 	if out[RiskModerate] != ActionPassthrough {
-		t.Errorf("codex balanced moderate = %q, want passthrough", out[RiskModerate])
+		t.Errorf("codex strict moderate = %q, want passthrough", out[RiskModerate])
 	}
 	if out[RiskHigh] != ActionDeny {
-		t.Errorf("codex balanced high = %q, want deny", out[RiskHigh])
+		t.Errorf("codex strict high = %q, want deny", out[RiskHigh])
 	}
 }
 
@@ -128,27 +128,30 @@ func TestResolveRiskMap_DefaultProfileBalanced(t *testing.T) {
 	defer cleanup()
 	SaveConfig(Config{}) // empty → DefaultProfileName=balanced
 	m := ResolveRiskMap(newClaudeHarness())
-	// balanced matches Claude's shipped default for backward compat.
-	if m[RiskModerate] != ActionAsk {
-		t.Errorf("default profile claude moderate=%q, want ask", m[RiskModerate])
+	if m[RiskModerate] != ActionAllow {
+		t.Errorf("default profile claude moderate=%q, want allow", m[RiskModerate])
+	}
+	if m[RiskHigh] != ActionAsk {
+		t.Errorf("default profile claude high=%q, want ask", m[RiskHigh])
+	}
+	// The judge's own ask still reaches the user.
+	if final, pass := applyRiskMap(newClaudeHarness(), "ask", RiskModerate); pass || final != ActionAsk {
+		t.Errorf("judge ask at moderate = %q pass=%v, want ask", final, pass)
 	}
 	if m[RiskCritical] != ActionAsk {
 		t.Errorf("default profile claude critical=%q, want ask (no regression on upgrade)", m[RiskCritical])
 	}
 }
 
-// TestBalancedProfile_MatchesClaudeGeminiDefaults locks the no-regression
-// invariant: applying the default profile to a fresh Claude/Gemini install
-// must reproduce the harness's shipped RiskMap exactly. Without this guard
-// we silently tighten policy on upgrade.
-func TestBalancedProfile_MatchesClaudeGeminiDefaults(t *testing.T) {
-	for _, h := range []Harness{newClaudeHarness(), newGeminiHarness()} {
+// Balanced only relaxes moderate; high and critical keep each harness's
+// shipped floor.
+func TestBalancedProfile_KeepsHarnessHighCriticalFloor(t *testing.T) {
+	for _, h := range supportedHarnesses() {
 		shipped := h.RiskMap()
-		balanced := GetBuiltinProfile("balanced")
-		translated := TranslateProfile(balanced.Map, h)
-		for tier, want := range shipped {
-			if translated[tier] != want {
-				t.Errorf("%s/%s: shipped=%q balanced(translated)=%q — balanced must match shipped defaults", h.Name(), tier, want, translated[tier])
+		translated := TranslateProfile(GetBuiltinProfile("balanced").Map, h)
+		for _, tier := range []string{RiskHigh, RiskCritical} {
+			if translated[tier] != shipped[tier] {
+				t.Errorf("%s/%s: shipped=%q balanced=%q", h.Name(), tier, shipped[tier], translated[tier])
 			}
 		}
 	}

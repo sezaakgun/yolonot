@@ -579,6 +579,7 @@ func extractPrediction(d *Decision, metric string) string {
 		// PASS means "the gate does this". A passthrough (host decides) is a
 		// distinct outcome, not an allow.
 		final, passthrough := applyRiskMap(ActiveHarness(), d.Decision, d.Risk)
+		final, passthrough = deferUnsurfacedAsk(ActiveHarness(), final, passthrough)
 		if passthrough {
 			return "passthrough"
 		}
