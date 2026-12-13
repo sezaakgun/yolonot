@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Judge asks on hosts without a prompt are logged as `passthrough`.** Codex, Cursor and similar adapters already deferred these to the host; `log`, `stats` and `check` now say so for every tier.
+- **Upgrade skill refresh (`yolonot upgrade`).** Refreshes installed harness `SKILL.md` files via the newly upgraded binary after self-upgrade.
+- **Safe `yolonot suggest` rule writes.** Resolves `projectRoot(cwd)` across subdirectories/worktrees, rejects symlinked `.yolonot` targets, writes atomically, and emits a single `# Suggested by yolonot (...)` header cleanly separated by a newline.
+- **Per-harness capability scoping in `doctor` & `audit`.** Scopes `prepareHarnessCapabilities` per iteration inside `healthChecks` and `policyRiskChecks` rather than deferring until function return.
 
 ## [1.0.0] — 2026-11-02
 
