@@ -19,6 +19,22 @@ archives:
 checksum:
   name_template: checksums.txt
 
+brews:
+  - repository:
+      owner: sezaakgun
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: "https://yolonot.dev"
+    description: "Permission firewall, auto-approve hooks & command guardrails for AI coding agents"
+    license: "Apache-2.0"
+    skip_upload: '{{ if .Env.HOMEBREW_TAP_TOKEN }}auto{{ else }}true{{ end }}'
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    test: |
+      assert_match version.to_s, shell_output("#{bin}/yolonot version")
+
 changelog:
   sort: asc
   filters:
