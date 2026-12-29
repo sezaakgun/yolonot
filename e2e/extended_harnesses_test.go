@@ -679,10 +679,12 @@ func TestKiroCLI(t *testing.T) {
 
 			var krsTurn atomic.Int32
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				_, _ = io.ReadAll(r.Body)
+				body, _ := io.ReadAll(r.Body)
 				if strings.Contains(r.Header.Get("X-Amz-Target"), "GenerateAssistantResponse") {
 					w.Header().Set("Content-Type", "application/vnd.amazon.eventstream")
-					if krsTurn.Add(1) == 1 {
+					// Kiro 3.x also asks the model for a session title, without tools.
+					// Only a request that lists tools gets the scripted tool call.
+					if strings.Contains(string(body), "toolSpecification") && krsTurn.Add(1) == 1 {
 						inJSON, _ := json.Marshal(obj{"command": cmdStr})
 						_, _ = w.Write(awsEventStreamFrame("toolUseEvent", obj{
 							"name":      "execute_bash",
